@@ -50,7 +50,7 @@ class AppTheme {
             fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.gold),
         iconTheme: const IconThemeData(color: AppColors.gold),
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: AppColors.navy2,
         elevation: 0,
         margin: EdgeInsets.zero,
