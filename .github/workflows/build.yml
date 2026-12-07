@@ -2,6 +2,8 @@ name: Build APK
 on:
   push:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -12,7 +14,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with: { channel: stable, cache: true }
       - name: Create platform folders
-        run: flutter create --org com.shokry --project-name shokry_supplies --platforms android . && rm -rf test
+        run: flutter create --org com.shokry --project-name shokry_supplies --platforms android --no-pub . && rm -rf test
       - name: WhatsApp query + app name
         run: |
           M=android/app/src/main/AndroidManifest.xml
@@ -25,3 +27,8 @@ jobs:
         with:
           name: shokry-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: مستلزمات شكري ${{ github.run_number }}
+          files: build/app/outputs/flutter-apk/app-release.apk
