@@ -32,3 +32,27 @@ jobs:
           tag_name: v1.0.${{ github.run_number }}
           name: مستلزمات شكري ${{ github.run_number }}
           files: build/app/outputs/flutter-apk/app-release.apk
+  web:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: flutter create --org com.shokry --project-name shokry_supplies --platforms web --no-pub . && rm -rf test
+      - name: App name
+        run: |
+          sed -i 's/"name": "[^"]*"/"name": "مستلزمات شكري"/; s/"short_name": "[^"]*"/"short_name": "شكري"/; s/"background_color": "[^"]*"/"background_color": "#0B1426"/; s/"theme_color": "[^"]*"/"theme_color": "#D4AF37"/' web/manifest.json
+          sed -i 's#<title>[^<]*</title>#<title>مستلزمات شكري</title>#; s#content="shokry_supplies"#content="مستلزمات شكري"#g' web/index.html
+      - run: flutter pub get
+      - run: flutter build web --release --base-href /shokry-app/
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: build/web }
+      - id: d
+        uses: actions/deploy-pages@v4
